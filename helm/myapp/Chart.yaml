@@ -1,0 +1,6 @@
+apiVersion: v2
+name: myapp
+description: Sample app on AKS with Workload Identity + Key Vault CSI secrets
+type: application
+version: 0.1.0   # chart version - bump when templates change
+appVersion: "0.0.0" # overridden at deploy time by image.tag

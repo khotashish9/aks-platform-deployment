@@ -1,0 +1,66 @@
+replicaCount: 2
+
+image:
+  repository: ""        # set by the pipeline: <acr>.azurecr.io/myapp
+  tag: ""               # set by the pipeline: 1.2.3 or sha-abc1234
+  digest: ""            # set by the pipeline: sha256:... (deploy is pinned to the digest)
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: myapp           # must match var.app_service_account in Terraform
+  annotations: {}
+
+workloadIdentity:
+  enabled: true
+  clientId: ""          # set by the pipeline (APP_IDENTITY_CLIENT_ID)
+  tenantId: ""          # set by the pipeline
+
+keyVault:
+  enabled: true
+  name: ""              # set by the pipeline (KEYVAULT_NAME)
+  secrets:
+    - name: app-db-password   # secret name in Key Vault
+      envVar: DB_PASSWORD     # exposed to the container as this env var
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: webapprouting.kubernetes.azure.com
+  host: ""              # empty = match any host (use the ingress LB IP)
+  annotations: {}
+  tls: []
+
+env:
+  - name: APP_ENV
+    value: dev
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []

@@ -1,0 +1,9 @@
+replicaCount: 1
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3
+pdb:
+  enabled: false
+env:
+  - name: APP_ENV
+    value: dev
