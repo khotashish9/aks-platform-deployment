@@ -9,12 +9,11 @@ resource "azurerm_user_assigned_identity" "app" {
 }
 
 resource "azurerm_federated_identity_credential" "app" {
-  name                = "aks-${var.app_namespace}-${var.app_service_account}"
-  resource_group_name = azurerm_resource_group.this.name
-  parent_id           = azurerm_user_assigned_identity.app.id
-  audience            = ["api://AzureADTokenExchange"]
-  issuer              = azurerm_kubernetes_cluster.this.oidc_issuer_url
-  subject             = "system:serviceaccount:${var.app_namespace}:${var.app_service_account}"
+  name                      = "aks-${var.app_namespace}-${var.app_service_account}"
+  user_assigned_identity_id = azurerm_user_assigned_identity.app.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = azurerm_kubernetes_cluster.this.oidc_issuer_url
+  subject                   = "system:serviceaccount:${var.app_namespace}:${var.app_service_account}"
 }
 
 resource "azurerm_role_assignment" "app_kv_secrets_user" {
@@ -36,8 +35,7 @@ resource "azurerm_user_assigned_identity" "github_deploy" {
 
 resource "azurerm_federated_identity_credential" "github_deploy" {
   name                = "github-${var.environment}"
-  resource_group_name = azurerm_resource_group.this.name
-  parent_id           = azurerm_user_assigned_identity.github_deploy.id
+  user_assigned_identity_id = azurerm_user_assigned_identity.github_deploy.id
   audience            = ["api://AzureADTokenExchange"]
   issuer              = "https://token.actions.githubusercontent.com"
   subject             = "repo:${var.github_org}/${var.github_repo}:environment:${var.environment}"

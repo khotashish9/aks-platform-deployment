@@ -5,6 +5,8 @@ resource "azurerm_kubernetes_cluster" "this" {
   dns_prefix          = local.name
   kubernetes_version  = var.kubernetes_version
   node_resource_group = "rg-${local.name}-aks-nodes"
+  node_provisioning_profile {
+  } 
   sku_tier            = local.is_prod ? "Standard" : "Free"
 
   # --- identity & security ---
